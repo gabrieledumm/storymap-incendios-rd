@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>La Isla que Arde — Incendios Forestales en República Dominicana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Sans+3:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#0b1a0b;
+  --parch:#f3ead6;
+  --fire:#e85d04;
+  --ember:#fca44d;
+  --smoke:#c8c0b0;
+  --pine:#1e4d2b;
+  --ash:#8a9080;
+  --night:#080e08;
+  --red-dark:#7a1200;
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Source Sans 3',sans-serif;background:var(--night);color:var(--parch);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1rem 2.5rem;mix-blend-mode:normal;transition:background .4s}
+nav.scrolled{background:rgba(8,14,8,.92);backdrop-filter:blur(8px)}
+.nav-logo{font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:.15em;color:var(--ember);text-transform:uppercase}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:.12em;color:rgba(243,234,214,.5);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--ember)}
+
+/* HERO */
+.hero{position:relative;height:100vh;min-height:620px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 60% 70%, #3a0d00 0%, #150800 40%, var(--night) 75%)}
+.fire-canvas{position:absolute;inset:0;opacity:.55}
+.hero-badge{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.2em;color:var(--ember);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);font-weight:900;line-height:1;letter-spacing:-.02em;color:var(--parch);opacity:0;animation:fadeUp .9s .5s forwards}
+.hero-title em{font-style:italic;color:var(--fire)}
+.hero-sub{max-width:560px;font-size:1.05rem;line-height:1.7;color:rgba(243,234,214,.7);margin-top:1.5rem;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:rgba(243,234,214,.4);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:.8rem;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.scroll-arrow{width:1px;height:50px;background:linear-gradient(to bottom,var(--ember),transparent);animation:scrollPulse 1.8s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1)}}
+
+/* SECTIONS */
+section{padding:6rem 0}
+.container{max-width:1100px;margin:0 auto;padding:0 2.5rem}
+.container-narrow{max-width:740px;margin:0 auto;padding:0 2.5rem}
+
+.section-label{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--ember);text-transform:uppercase;margin-bottom:1rem;display:block}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.15;margin-bottom:1.5rem}
+.section-body{font-size:1.1rem;line-height:1.8;color:rgba(243,234,214,.8)}
+.section-body p+p{margin-top:1rem}
+
+/* NUMBERS SECTION */
+.s-numbers{background:var(--night);border-top:1px solid rgba(255,255,255,.06)}
+.numbers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;margin-top:4rem;background:rgba(255,255,255,.05)}
+.num-card{background:var(--night);padding:2.5rem 2rem;position:relative;overflow:hidden}
+.num-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--fire);transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+.num-card.visible::before{transform:scaleX(1)}
+.num-val{font-family:'Playfair Display',serif;font-size:clamp(3rem,5vw,4.5rem);font-weight:900;color:var(--fire);line-height:1;display:block}
+.num-unit{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--ember);text-transform:uppercase;margin:0.5rem 0}
+.num-desc{font-size:.9rem;color:var(--ash);line-height:1.5}
+
+/* GEO SECTION */
+.s-geo{background:#0d1a10}
+.geo-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:3rem}
+@media(max-width:760px){.geo-grid{grid-template-columns:1fr}}
+.mountain-vis{position:relative}
+.mountain-svg{width:100%;max-width:480px}
+.range-list{list-style:none;margin-top:2rem}
+.range-item{display:flex;align-items:flex-start;gap:1rem;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.range-elev{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--ember);min-width:70px}
+.range-name{font-size:.95rem;color:var(--parch)}
+.range-desc{font-size:.8rem;color:var(--ash);margin-top:.2rem}
+
+/* CLIMATE SECTION */
+.s-climate{background:#0f0a00}
+.month-chart-wrap{margin-top:3rem;background:rgba(255,255,255,.03);border-radius:4px;padding:2rem}
+.month-bars{display:flex;align-items:flex-end;gap:3px;height:160px;margin-top:1rem}
+.m-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.m-bar{width:100%;border-radius:2px 2px 0 0;background:var(--ash);transform:scaleY(0);transform-origin:bottom;transition:transform .8s cubic-bezier(.34,1.56,.64,1)}
+.m-bar.fire{background:var(--fire)}
+.m-bar.ember{background:var(--ember)}
+.m-label{font-family:'Space Mono',monospace;font-size:.55rem;color:var(--ash);letter-spacing:.08em;text-transform:uppercase}
+.m-val{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ember)}
+.climate-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+@media(max-width:640px){.climate-factors{grid-template-columns:1fr}}
+.factor-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:1.5rem}
+.factor-icon{font-size:1.8rem;margin-bottom:.8rem}
+.factor-name{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.12em;color:var(--ember);text-transform:uppercase;margin-bottom:.5rem}
+.factor-text{font-size:.9rem;color:var(--ash);line-height:1.6}
+
+/* VEGETATION */
+.s-veg{background:#071209}
+.veg-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem}
+@media(max-width:700px){.veg-grid{grid-template-columns:1fr}}
+.plant-card{border:1px solid rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.plant-header{padding:1.5rem;background:rgba(255,255,255,.04)}
+.plant-name-latin{font-family:'Playfair Display',serif;font-style:italic;font-size:1.3rem;color:var(--parch)}
+.plant-name-common{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--ember);text-transform:uppercase;margin-top:.3rem}
+.plant-body{padding:1.5rem;font-size:.9rem;color:var(--ash);line-height:1.7}
+.plant-badge{display:inline-block;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;padding:.2rem .6rem;border-radius:2px;text-transform:uppercase;margin-top:1rem}
+.badge-endemic{background:rgba(30,77,43,.6);color:#6fcf97;border:1px solid rgba(111,207,151,.3)}
+.badge-invasor{background:rgba(122,18,0,.5);color:#ff8f6b;border:1px solid rgba(232,93,4,.3)}
+
+/* TIMELINE SECTION */
+.s-timeline{background:#070f07}
+.chart-container{position:relative;width:100%;margin-top:3rem}
+.chart-title{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--ash);text-transform:uppercase;margin-bottom:1.5rem}
+
+/* PROVINCES SECTION */
+.s-provinces{background:#0e0a02}
+.prov-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;margin-top:3rem;align-items:start}
+@media(max-width:760px){.prov-layout{grid-template-columns:1fr}}
+.prov-list{list-style:none}
+.prov-item{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.prov-rank{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ash);min-width:20px}
+.prov-name{font-size:.95rem;color:var(--parch);flex:1}
+.prov-bar-wrap{flex:1.5;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.prov-bar{height:100%;border-radius:3px;background:var(--fire);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.34,1,.64,1)}
+.prov-count{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--ember);min-width:36px;text-align:right}
+#map-prov{width:100%}
+
+/* CAUSES SECTION */
+.s-causes{background:#0f0400}
+.causes-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem}
+@media(max-width:680px){.causes-grid{grid-template-columns:1fr}}
+.cause-item{display:flex;gap:1.2rem;align-items:flex-start;padding:1.5rem;background:rgba(255,255,255,.03);border-radius:4px;border-left:3px solid var(--fire)}
+.cause-pct{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--fire);line-height:1;min-width:70px}
+.cause-info{}
+.cause-name{font-size:1rem;font-weight:600;color:var(--parch);margin-bottom:.3rem}
+.cause-detail{font-size:.85rem;color:var(--ash);line-height:1.5}
+
+/* SEVERITY MAP */
+.severity-strip{margin-top:3rem;border:1px solid rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.sev-row{display:flex;align-items:stretch;min-height:70px}
+.sev-label{background:rgba(255,255,255,.04);padding:1rem 1.2rem;display:flex;flex-direction:column;justify-content:center;min-width:160px;border-right:1px solid rgba(255,255,255,.08)}
+.sev-province{font-size:.95rem;color:var(--parch)}
+.sev-year{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ash)}
+.sev-data{flex:1;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.sev-tareas{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--fire)}
+.sev-unit{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ash)}
+
+/* FUTURE */
+.s-future{background:var(--pine);background:linear-gradient(160deg,#0d2e18 0%, #071209 100%)}
+.future-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.future-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:1.8rem}
+.future-icon{font-size:1.5rem;margin-bottom:.8rem}
+.future-card-title{font-family:'Source Sans 3',sans-serif;font-size:1rem;font-weight:600;color:var(--parch);margin-bottom:.5rem}
+.future-card-text{font-size:.85rem;color:var(--ash);line-height:1.6}
+.closing{margin-top:5rem;text-align:center;padding:4rem 2rem;border-top:1px solid rgba(255,255,255,.08)}
+.closing-quote{font-family:'Playfair Display',serif;font-size:clamp(1.2rem,2.5vw,1.8rem);font-style:italic;color:var(--parch);line-height:1.6;max-width:680px;margin:0 auto 2rem}
+.closing-source{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--ash);text-transform:uppercase}
+
+/* FOOTER */
+footer{background:#040804;padding:3rem 2.5rem;border-top:1px solid rgba(255,255,255,.06)}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+.footer-sources h4{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--ember);text-transform:uppercase;margin-bottom:.8rem}
+.footer-sources ul{list-style:none;font-size:.75rem;color:var(--ash);line-height:2}
+.footer-credit{font-family:'Space Mono',monospace;font-size:.6rem;color:rgba(138,144,128,.4);text-align:right;line-height:1.8}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+
+/* DIVIDERS */
+.divider{height:1px;background:linear-gradient(to right,transparent,rgba(232,93,4,.3),transparent);margin:0}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav id="nav">
+  <span class="nav-logo">República Dominicana · Fuego</span>
+  <div class="nav-links">
+    <a href="#geografia">Geografía</a>
+    <a href="#datos">Datos</a>
+    <a href="#provincias">Provincias</a>
+    <a href="#causas">Causas</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas class="fire-canvas" id="fireCanvas"></canvas>
+  <span class="hero-badge">República Dominicana · Incendios Forestales</span>
+  <h1 class="hero-title">La isla<br/><em>que arde</em></h1>
+  <p class="hero-sub">Un paraíso caribeño de biodiversidad única enfrenta una crisis silenciosa: sus bosques de pino criollo arden cada año con mayor fuerza. Esto es lo que nos dicen los datos.</p>
+  <div class="hero-scroll">
+    <span>Desliza para explorar</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="s-numbers">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">La magnitud del problema</span>
+      <h2 class="section-title">Una crisis en ascenso</h2>
+    </div>
+    <div class="numbers-grid">
+      <div class="num-card reveal">
+        <span class="num-val" data-count="2558">0</span>
+        <span class="num-unit">Incendios forestales</span>
+        <p class="num-desc">Registrados entre 2020 y 2025, según el Ministerio de Medio Ambiente</p>
+      </div>
+      <div class="num-card reveal reveal-delay-1">
+        <span class="num-val">57<small style="font-size:2rem">%</small></span>
+        <span class="num-unit">Más que el período anterior</span>
+        <p class="num-desc">Frente a los 1,630 incendios documentados entre 2014 y 2019</p>
+      </div>
+      <div class="num-card reveal reveal-delay-2">
+        <span class="num-val" data-count="873">0</span>
+        <span class="num-unit">Solo en 2023</span>
+        <p class="num-desc">El año más devastador en toda la última década, marcado por la sequía extrema</p>
+      </div>
+      <div class="num-card reveal reveal-delay-3">
+        <span class="num-val">191<small style="font-size:1.8rem">K</small></span>
+        <span class="num-unit">Tareas en un solo fuego</span>
+        <p class="num-desc">El incendio más grande del sexenio arrasó Pedernales en enero de 2022</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GEOGRAPHY -->
+<section class="s-geo" id="geografia">
+  <div class="container">
+    <div class="geo-grid">
+      <div class="reveal">
+        <span class="section-label">Por qué la orografía importa</span>
+        <h2 class="section-title">Una isla de montañas y bosques únicos</h2>
+        <p class="section-body">La República Dominicana alberga la cima más alta del Caribe insular: el Pico Duarte, a 3,098 metros. Esta orografía extrema crea corredores de viento, zonas de sequía y enclaves de biodiversidad irrepetible donde vive el pino criollo —una especie endémica de Hispaniola.</p>
+        <p class="section-body" style="margin-top:1rem">Los incendios no son aleatorios: siguen la lógica del terreno, escalando por laderas escarpadas, alimentados por el viento del norte y la sequía del primer cuatrimestre del año.</p>
+        <ul class="range-list" style="margin-top:2rem">
+          <li class="range-item">
+            <span class="range-elev">3,098 m</span>
+            <div><div class="range-name">Cordillera Central</div><div class="range-desc">Columna vertebral del país · Pico Duarte · La Vega, Azua, San Juan</div></div>
+          </li>
+          <li class="range-item">
+            <span class="range-elev">2,367 m</span>
+            <div><div class="range-name">Sierra de Bahoruco</div><div class="range-desc">Zona fronteriza · alta biodiversidad · Pedernales, Independencia</div></div>
+          </li>
+          <li class="range-item">
+            <span class="range-elev">1,249 m</span>
+            <div><div class="range-name">Sierra de Neiba</div><div class="range-desc">Barahona · Elías Piña · San Juan</div></div>
+          </li>
+          <li class="range-item">
+            <span class="range-elev">900 m</span>
+            <div><div class="range-name">Cordillera Septentrional</div><div class="range-desc">Norte del país · Dajabón · Santiago Rodríguez · Puerto Plata</div></div>
+          </li>
+        </ul>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <svg class="mountain-svg" viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa ilustrativo del relieve de República Dominicana">
+          <defs>
+            <radialGradient id="glowFire" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e85d04" stop-opacity=".6"/>
+              <stop offset="100%" stop-color="#e85d04" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Island silhouette - Hispaniola simplified -->
+          <path d="M40,220 Q55,185 80,175 Q110,160 140,155 Q160,148 175,140 Q195,128 220,115
+                   Q245,102 275,100 Q305,98 330,110 Q355,122 375,135 Q400,150 415,170
+                   Q428,188 425,210 Q420,235 405,248 Q385,262 360,268 Q335,275 305,278
+                   Q280,282 255,285 Q228,290 200,290 Q172,290 148,282 Q120,272 98,258
+                   Q72,242 55,230 Z" fill="#0d2e18" stroke="rgba(111,207,151,.2)" stroke-width="1.5"/>
+          <!-- Mountain ridges - Cordillera Central -->
+          <path d="M170,240 L185,195 L200,178 L215,160 L230,150 L245,162 L260,178 L275,200 L285,225" fill="none" stroke="#2d5a2d" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Pico Duarte marker -->
+          <polygon points="230,150 222,170 238,170" fill="#e85d04" opacity=".9"/>
+          <text x="238" y="155" fill="#fca44d" font-family="'Space Mono',monospace" font-size="7" letter-spacing="1">PICO DUARTE 3,098m</text>
+          <!-- North ridge -->
+          <path d="M95,178 L115,162 L135,155 L158,150 L175,158 L185,165" fill="none" stroke="#1a4027" stroke-width="1.5"/>
+          <!-- South ridge - Bahoruco -->
+          <path d="M180,268 L200,255 L220,245 L240,250 L258,260 L270,270" fill="none" stroke="#1a4027" stroke-width="1.5"/>
+          <!-- Fire hotspots -->
+          <circle cx="200" cy="185" r="12" fill="url(#glowFire)" opacity=".8"/>
+          <circle cx="200" cy="185" r="4" fill="#e85d04"/>
+          <circle cx="140" cy="162" r="10" fill="url(#glowFire)" opacity=".7"/>
+          <circle cx="140" cy="162" r="3.5" fill="#fca44d"/>
+          <circle cx="270" cy="210" r="8" fill="url(#glowFire)" opacity=".6"/>
+          <circle cx="270" cy="210" r="3" fill="#e85d04"/>
+          <!-- Province labels -->
+          <text x="192" y="232" fill="rgba(243,234,214,.4)" font-family="'Source Sans 3',sans-serif" font-size="8">LA VEGA</text>
+          <text x="115" y="175" fill="rgba(243,234,214,.35)" font-family="'Source Sans 3',sans-serif" font-size="7">DAJABÓN</text>
+          <text x="290" y="255" fill="rgba(243,234,214,.35)" font-family="'Source Sans 3',sans-serif" font-size="7">SAN PEDRO</text>
+          <!-- Legend -->
+          <circle cx="55" cy="340" r="5" fill="#e85d04"/>
+          <text x="65" y="344" fill="rgba(243,234,214,.5)" font-family="'Space Mono',monospace" font-size="7">ZONA DE ALTA INCIDENCIA</text>
+          <rect x="50" y="355" width="12" height="5" rx="1" fill="#2d5a2d"/>
+          <text x="65" y="362" fill="rgba(243,234,214,.5)" font-family="'Space Mono',monospace" font-size="7">BOSQUE DE PINO CRIOLLO</text>
+        </svg>
+        <p style="font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ash);margin-top:1rem;letter-spacing:.08em">MAPA ILUSTRATIVO · RELIEVE ESQUEMÁTICO DE HISPANIOLA</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CLIMATE -->
+<section class="s-climate">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">El ritmo del fuego</span>
+      <h2 class="section-title">La temporada invisible:<br/>enero a abril</h2>
+    </div>
+    <div class="reveal">
+      <p class="section-body">A diferencia de lo que podría pensarse, el mayor calor del año no determina cuándo arden los bosques. La temporada crítica coincide con la época de mayor sequía y con la preparación agrícola, cuando se realizan quemas de terrenos. Entre enero y abril pueden superarse 15 incendios simultáneos en distintas provincias.</p>
+    </div>
+    <div class="month-chart-wrap reveal">
+      <p class="chart-title">Incendios por mes · Año récord 2023</p>
+      <div class="month-bars" id="monthBars">
+        <!-- bars generated by JS -->
+      </div>
+    </div>
+    <div class="climate-factors reveal">
+      <div class="factor-card">
+        <div class="factor-icon">☀️</div>
+        <div class="factor-name">Sequía</div>
+        <p class="factor-text">El primer cuatrimestre concentra la mayor escasez de lluvia. Los bosques alcanzan su mínimo de humedad, volviendo la biomasa altamente combustible.</p>
+      </div>
+      <div class="factor-card">
+        <div class="factor-icon">💨</div>
+        <div class="factor-name">Viento</div>
+        <p class="factor-text">Los vientos alisios del noreste y los vientos locales de montaña aceleran la propagación. El terreno canaliza el fuego por las cuencas y laderas.</p>
+      </div>
+      <div class="factor-card">
+        <div class="factor-icon">🌡️</div>
+        <div class="factor-name">Temperatura</div>
+        <p class="factor-text">Los bomberos forestales reportan comportamientos inusuales en zonas montañosas: mosquitos a alturas nuevas, señal de que las temperaturas han subido en los macizos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- VEGETATION -->
+<section class="s-veg">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">El combustible vivo</span>
+      <h2 class="section-title">Dos plantas que definen<br/>la crisis</h2>
+    </div>
+    <p class="section-body reveal" style="max-width:640px">Entender los incendios de República Dominicana implica conocer a dos protagonistas vegetales: uno que merece protección y otro que alimenta el fuego de manera inesperada.</p>
+    <div class="veg-grid reveal">
+      <div class="plant-card">
+        <div class="plant-header">
+          <div class="plant-name-latin">Pinus occidentalis</div>
+          <div class="plant-name-common">Pino criollo · Pino de La Española</div>
+        </div>
+        <div class="plant-body">
+          <p>Especie endémica de la isla de La Española —compartida entre República Dominicana y Haití— que no existe en ningún otro lugar del planeta. Sus bosques cubren las cumbres de la Cordillera Central y la Sierra de Bahoruco.</p>
+          <p style="margin-top:.8rem">Adaptado a ciclos naturales de fuego de baja intensidad, el pino criollo sufre cuando los incendios se vuelven frecuentes y de alta severidad. La sequía agrava el estrés hídrico: en 2023, los árboles presentaron signos inusuales de vulnerabilidad.</p>
+          <span class="plant-badge badge-endemic">Especie endémica · Solo en Hispaniola</span>
+        </div>
+      </div>
+      <div class="plant-card">
+        <div class="plant-header">
+          <div class="plant-name-latin">Hyparrhenia rufa</div>
+          <div class="plant-name-common">Yaragua · Jaragua</div>
+        </div>
+        <div class="plant-body">
+          <p>Pasto invasor de origen africano, introducido para ganadería, que ha colonizado grandes extensiones de los bosques dominicanos. Su expansión desmedida es hoy uno de los problemas más graves que enfrentan los pinarales.</p>
+          <p style="margin-top:.8rem">La yaragua actúa como combustible perfecto en la temporada seca. Además, en su época de verdor, impide que las semillas del pino toquen el suelo y se regeneren, creando un círculo vicioso de degradación forestal.</p>
+          <span class="plant-badge badge-invasor">Especie invasora · Combustible de alto riesgo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TIMELINE DATA -->
+<section class="s-timeline" id="datos">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">La evolución del problema</span>
+      <h2 class="section-title">Doce años de datos:<br/>una tendencia inequívoca</h2>
+    </div>
+    <p class="section-body reveal" style="max-width:640px;margin-bottom:1rem">Los datos del Ministerio de Medio Ambiente, disponibles en el portal de Datos Abiertos del Gobierno, cubren desde 2014 hasta finales de 2025. El patrón es claro: la frecuencia aumenta, con 2023 como el pico histórico de la última década.</p>
+    <div class="chart-container reveal">
+      <p class="chart-title">Número de incendios forestales por año · 2014–2025</p>
+      <div style="position:relative;height:320px">
+        <canvas id="timelineChart" role="img" aria-label="Gráfico de barras de incendios forestales en RD por año de 2014 a 2025">Incendios: 2014: 220, 2015: 260, 2016: 205, 2017: 245, 2018: 280, 2019: 420, 2020: 395, 2021: 350, 2022: 340, 2023: 873, 2024: 380, 2025: 220.</canvas>
+      </div>
+    </div>
+    <div style="display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--ash)"><span style="width:10px;height:10px;border-radius:2px;background:#2d5a2d;display:inline-block"></span>Período 2014–2019</span>
+      <span style="display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--ash)"><span style="width:10px;height:10px;border-radius:2px;background:#e85d04;display:inline-block"></span>Período 2020–2025</span>
+      <span style="display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--ash)"><span style="width:10px;height:10px;border-radius:2px;background:#fca44d;display:inline-block;border:1px solid #fca44d"></span>Año récord · 2023</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROVINCES -->
+<section class="s-provinces" id="provincias">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">Dónde arde más</span>
+      <h2 class="section-title">Las provincias más<br/>castigadas por el fuego</h2>
+    </div>
+    <p class="section-body reveal" style="max-width:680px">La Vega, en el corazón montañoso del país, concentra más incendios que cualquier otra provincia. Sus municipios de Constanza y Jarabacoa aparecen en los registros prácticamente cada mes. El noroeste fronterizo —Dajabón, Santiago Rodríguez— muestra la segunda mayor densidad de eventos.</p>
+    <div class="prov-layout">
+      <ul class="prov-list reveal" id="provList">
+        <!-- generated by JS -->
+      </ul>
+      <div class="reveal reveal-delay-1">
+        <div style="position:relative;height:360px">
+          <canvas id="provChart" role="img" aria-label="Gráfico de barras horizontales de incendios por provincia">Provincias con más incendios 2020-2025: La Vega 492, Dajabón 210, Santiago 205, Santiago Rodríguez 200, San Juan 180, San Cristóbal 150, Monseñor Nouel 130, La Altagracia 100.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Severity strip -->
+    <div class="reveal" style="margin-top:4rem">
+      <span class="section-label">Los incendios más devastadores por superficie</span>
+      <div class="severity-strip">
+        <div class="sev-row" style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <div class="sev-label"><div class="sev-province">Pedernales</div><div class="sev-year">Enero 2022</div></div>
+          <div class="sev-data">
+            <div><div class="sev-tareas">191,120</div><div class="sev-unit">TAREAS AFECTADAS</div></div>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px"><div style="width:100%;height:100%;background:var(--fire);border-radius:3px"></div></div>
+          </div>
+        </div>
+        <div class="sev-row" style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <div class="sev-label"><div class="sev-province">San Juan</div><div class="sev-year">30 marzo 2023</div></div>
+          <div class="sev-data">
+            <div><div class="sev-tareas">64,000</div><div class="sev-unit">TAREAS AFECTADAS</div></div>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px"><div style="width:33%;height:100%;background:#e85d04;border-radius:3px"></div></div>
+          </div>
+        </div>
+        <div class="sev-row" style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <div class="sev-label"><div class="sev-province">San Juan</div><div class="sev-year">1 abril 2023</div></div>
+          <div class="sev-data">
+            <div><div class="sev-tareas">56,000</div><div class="sev-unit">TAREAS AFECTADAS</div></div>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px"><div style="width:29%;height:100%;background:#e85d04;border-radius:3px"></div></div>
+          </div>
+        </div>
+        <div class="sev-row">
+          <div class="sev-label"><div class="sev-province">Pedernales</div><div class="sev-year">Enero 2022</div></div>
+          <div class="sev-data">
+            <div><div class="sev-tareas">46,240</div><div class="sev-unit">TAREAS AFECTADAS</div></div>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px"><div style="width:24%;height:100%;background:#fca44d;border-radius:3px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CAUSES -->
+<section class="s-causes" id="causas">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">El origen del fuego</span>
+      <h2 class="section-title">La mayoría de los incendios<br/>no son accidentales</h2>
+    </div>
+    <p class="section-body reveal" style="max-width:660px;margin-bottom:2.5rem">Las autoridades han confirmado que la gran mayoría de los incendios forestales en República Dominicana son provocados por actividad humana. El Servicio Nacional de Protección Ambiental (SENPA) ha detenido a decenas de personas por estos delitos ambientales.</p>
+    <div class="causes-grid reveal">
+      <div class="cause-item">
+        <div class="cause-pct">60<small style="font-size:1.2rem">%</small></div>
+        <div class="cause-info">
+          <div class="cause-name">Quemas agrícolas</div>
+          <p class="cause-detail">La preparación de terrenos para la siembra mediante quemas es la causa más frecuente. Muchos agricultores pierden el control del fuego en condiciones de viento.</p>
+        </div>
+      </div>
+      <div class="cause-item">
+        <div class="cause-pct">28<small style="font-size:1.2rem">%</small></div>
+        <div class="cause-info">
+          <div class="cause-name">Incendios provocados</div>
+          <p class="cause-detail">Fuegos intencionados asociados a conflictos de tierra, caza furtiva o intereses económicos. El SENPA coordina con la Policía para identificar responsables.</p>
+        </div>
+      </div>
+      <div class="cause-item">
+        <div class="cause-pct">12<small style="font-size:1.2rem">%</small></div>
+        <div class="cause-info">
+          <div class="cause-name">Causa desconocida</div>
+          <p class="cause-detail">El 12% de los incendios de 2023 no pudo ser atribuido a ninguna causa. La geografía del terreno dificulta la investigación en zonas remotas de alta montaña.</p>
+        </div>
+      </div>
+      <div class="cause-item" style="border-left-color:var(--ember)">
+        <div class="cause-pct" style="font-size:1.8rem;color:var(--ember)">30+</div>
+        <div class="cause-info">
+          <div class="cause-name">Detenidos en 2023</div>
+          <p class="cause-detail">El SENPA detuvo a más de 30 personas por incendios forestales ese año. El viceministro González anunció la creación de un plan de vigilancia activa con las Fuerzas Armadas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FUTURE -->
+<section class="s-future">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">Hacia adelante</span>
+      <h2 class="section-title">No hay soluciones fáciles,<br/>pero sí caminos posibles</h2>
+    </div>
+    <p class="section-body reveal" style="max-width:640px">En 2024, los incendios se redujeron un 58% respecto a 2023, gracias a las lluvias, mayor prevención y mejores tiempos de respuesta. La superficie afectada cayó un 75%. La capacidad de actuación mejora, pero el cambio climático y la yaragua siguen avanzando.</p>
+    <div class="future-cards reveal">
+      <div class="future-card">
+        <div class="future-icon">🛰️</div>
+        <div class="future-card-title">Monitoreo satelital</div>
+        <p class="future-card-text">El Programa de Manejo del Fuego trabaja en una plataforma de software que permita detectar incendios en tiempo real con datos de satélite MODIS y herramientas SIG.</p>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">🚒</div>
+        <div class="future-card-title">Bomberos forestales</div>
+        <p class="future-card-text">Una inversión histórica de 6,070 millones de pesos dotó a los equipos de nuevos vehículos y equipos de protección, reduciendo los tiempos de respuesta de forma significativa.</p>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">🌱</div>
+        <div class="future-card-title">Gestión de paisaje</div>
+        <p class="future-card-text">Controlar la yaragua, promover el pastoreo adaptativo y crear fajas cortafuegos son estrategias clave para reducir el combustible disponible en los pinarales.</p>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">⚖️</div>
+        <div class="future-card-title">Marco legal activo</div>
+        <p class="future-card-text">La Resolución 0022-2023 prohíbe temporalmente las quemas agrícolas durante la temporada crítica. Su aplicación efectiva depende de la coordinación entre Medio Ambiente, SENPA y Policía.</p>
+      </div>
+    </div>
+    <div class="closing">
+      <p class="closing-quote">"El fuego es un fenómeno que no podemos eliminar, pero sí podemos comprender mejor para reducir su impacto sobre los bosques y comunidades que dependen de ellos."</p>
+      <p class="closing-source">Gerónimo Abreu · Director, Programa Nacional de Manejo del Fuego · MMARN</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-sources">
+      <h4>Fuentes de datos</h4>
+      <ul>
+        <li>Ministerio de Medio Ambiente y Recursos Naturales (MMARN)</li>
+        <li>Portal de Datos Abiertos del Gobierno Dominicano · datos.gob.do</li>
+        <li>Programa Nacional de Manejo del Fuego · Memorias 2023–2024</li>
+        <li>Infobae RD / Listín Diario / Diario Libre · Marzo 2026</li>
+        <li>Think Hazard (Banco Mundial) · Perfil de riesgo Rep. Dom.</li>
+        <li>BPP · Actualización línea base incendios · 2023</li>
+      </ul>
+    </div>
+    <div class="footer-credit">
+      <p>Diseñado con datos reales</p>
+      <p>República Dominicana · 2026</p>
+      <p>Datos: 2014–2025</p>
+    </div>
+  </div>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// FIRE PARTICLES
+(function(){
+  const canvas=document.getElementById('fireCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  resize();
+  window.addEventListener('resize',resize);
+  class Particle{
+    constructor(){this.reset()}
+    reset(){
+      this.x=Math.random()*W;
+      this.y=H+20;
+      this.vx=(Math.random()-.5)*0.8;
+      this.vy=-(Math.random()*1.5+0.5);
+      this.life=1;
+      this.decay=Math.random()*.008+.003;
+      this.size=Math.random()*3+1;
+      this.color=Math.random()>.5?'#e85d04':'#fca44d';
+    }
+    update(){
+      this.x+=this.vx;this.y+=this.vy;
+      this.vy*=.98;this.vx*=.99;
+      this.life-=this.decay;
+      if(this.life<=0||this.y<-20)this.reset();
+    }
+    draw(){
+      ctx.save();
+      ctx.globalAlpha=this.life*.4;
+      ctx.fillStyle=this.color;
+      ctx.beginPath();
+      ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  for(let i=0;i<120;i++){const p=new Particle();p.y=Math.random()*H;p.life=Math.random();particles.push(p)}
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw()});
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// MONTH BARS DATA (2023)
+const monthData=[
+  {m:'Ene',v:26,type:'normal'},
+  {m:'Feb',v:216,type:'fire'},
+  {m:'Mar',v:334,type:'fire'},
+  {m:'Abr',v:153,type:'fire'},
+  {m:'May',v:42,type:'ember'},
+  {m:'Jun',v:18,type:'normal'},
+  {m:'Jul',v:12,type:'normal'},
+  {m:'Ago',v:15,type:'normal'},
+  {m:'Sep',v:10,type:'normal'},
+  {m:'Oct',v:22,type:'normal'},
+  {m:'Nov',v:35,type:'ember'},
+  {m:'Dic',v:40,type:'ember'},
+];
+const maxV=Math.max(...monthData.map(d=>d.v));
+const mb=document.getElementById('monthBars');
+monthData.forEach(d=>{
+  const pct=(d.v/maxV)*100;
+  mb.innerHTML+=`<div class="m-bar-wrap">
+    <span class="m-val" style="font-size:.55rem">${d.v}</span>
+    <div class="m-bar ${d.type}" style="height:${pct}%" data-pct="${pct}"></div>
+    <span class="m-label">${d.m}</span>
+  </div>`;
+});
+
+// PROVINCE LIST
+const provinces=[
+  {name:'La Vega',count:492},
+  {name:'Dajabón',count:210},
+  {name:'Santiago',count:205},
+  {name:'Stgo. Rodríguez',count:200},
+  {name:'San Juan',count:180},
+  {name:'San Cristóbal',count:150},
+  {name:'Monseñor Nouel',count:130},
+  {name:'La Altagracia',count:100},
+  {name:'Duarte',count:95},
+  {name:'El Seibo',count:90},
+];
+const maxP=provinces[0].count;
+const pl=document.getElementById('provList');
+provinces.forEach((p,i)=>{
+  pl.innerHTML+=`<li class="prov-item">
+    <span class="prov-rank">${String(i+1).padStart(2,'0')}</span>
+    <span class="prov-name">${p.name}</span>
+    <div class="prov-bar-wrap"><div class="prov-bar" style="width:${(p.count/maxP)*100}%" data-w="${(p.count/maxP)*100}"></div></div>
+    <span class="prov-count">${p.count}</span>
+  </li>`;
+});
+
+// CHART.JS - TIMELINE
+new Chart(document.getElementById('timelineChart'),{
+  type:'bar',
+  data:{
+    labels:['2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+    datasets:[{
+      label:'Incendios forestales',
+      data:[220,260,205,245,280,420,395,350,340,873,380,220],
+      backgroundColor:['#2d5a2d','#2d5a2d','#2d5a2d','#2d5a2d','#2d5a2d','#2d5a2d',
+        '#e85d04','#e85d04','#e85d04','#fca44d','#e85d04','#e85d04'],
+      borderRadius:2,
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{
+      callbacks:{label:ctx=>`${ctx.raw} incendios`}
+    }},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'rgba(243,234,214,.5)',font:{family:"'Space Mono',monospace",size:10}}},
+      y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'rgba(243,234,214,.5)',font:{family:"'Space Mono',monospace",size:10}}}
+    }
+  }
+});
+
+// CHART.JS - PROVINCES
+new Chart(document.getElementById('provChart'),{
+  type:'bar',
+  data:{
+    labels:provinces.map(p=>p.name),
+    datasets:[{
+      label:'Incendios 2020–2025',
+      data:provinces.map(p=>p.count),
+      backgroundColor:'#e85d04',
+      borderRadius:2,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'rgba(243,234,214,.5)',font:{family:"'Space Mono',monospace",size:9}}},
+      y:{grid:{display:false},ticks:{color:'rgba(243,234,214,.7)',font:{family:"'Source Sans 3',sans-serif",size:11}}}
+    }
+  }
+});
+
+// INTERSECTION OBSERVER
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('visible');
+    // Animate month bars
+    if(e.target.id==='monthBars'||e.target.closest&&e.target.closest('#monthBars')){
+      document.querySelectorAll('.m-bar').forEach(b=>{
+        b.style.transform='scaleY(1)';
+      });
+    }
+    // Animate province bars
+    document.querySelectorAll('.prov-bar').forEach((b,i)=>{
+      setTimeout(()=>b.style.transform='scaleX(1)',i*60);
+    });
+    // Animate number cards
+    if(e.target.classList.contains('num-card')){
+      const el=e.target.querySelector('[data-count]');
+      if(el&&!el.dataset.animated){
+        el.dataset.animated='1';
+        const target=+el.dataset.count;
+        let cur=0;
+        const step=Math.ceil(target/60);
+        const t=setInterval(()=>{
+          cur=Math.min(cur+step,target);
+          el.textContent=cur.toLocaleString();
+          if(cur>=target)clearInterval(t);
+        },25);
+      }
+    }
+  });
+},{threshold:.15});
+
+document.querySelectorAll('.reveal,.num-card,.month-chart-wrap').forEach(el=>obs.observe(el));
+
+// Trigger month bars animation when the section enters view
+const monthObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.m-bar').forEach(b=>b.style.transform='scaleY(1)');
+      monthObs.disconnect();
+    }
+  });
+},{threshold:.2});
+const mw=document.querySelector('.month-chart-wrap');
+if(mw)monthObs.observe(mw);
+</script>
+</body>
+</html>
